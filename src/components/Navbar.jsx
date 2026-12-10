@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from '../context/authContext'
 import Icon from './Icon'
 
 const links = [
@@ -8,8 +9,9 @@ const links = [
   { href: '#contacto', label: 'Contacto' },
 ]
 
-function Navbar({ cartCount }) {
+function Navbar({ cartCount, onLoginClick }) {
   const [open, setOpen] = useState(false)
+  const { user, loading, signOut } = useAuth()
 
   return (
     <header className="navbar">
@@ -27,6 +29,22 @@ function Navbar({ cartCount }) {
         </nav>
 
         <div className="navbar__actions">
+          {!loading &&
+            (user ? (
+              <div className="user">
+                <span className="user__avatar" title={user.email}>
+                  {user.email[0].toUpperCase()}
+                </span>
+                <span className="user__email">{user.email}</span>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={signOut}>
+                  Salir
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn btn--primary btn--sm" onClick={onLoginClick}>
+                Iniciar sesión
+              </button>
+            ))}
           <button type="button" className="icon-btn cart" aria-label="Carrito">
             <Icon name="cart" size={20} />
             {cartCount > 0 && <span className="cart__badge">{cartCount}</span>}
